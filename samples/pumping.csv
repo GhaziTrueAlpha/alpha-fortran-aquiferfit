@@ -1,0 +1,16 @@
+# time_min,drawdown_m
+# Synthetic leaky-free confined aquifer response plus small survey noise.
+# Reference parameters: Q=1200 m3/day, r=35 m, T=250 m2/day, S=8.0e-5.
+time_min,drawdown_m
+1,0.5835
+2,0.8137
+4,1.0734
+8,1.3345
+15,1.5585
+30,1.8324
+60,2.0893
+120,2.3646
+240,2.6152
+480,2.8908
+720,3.0366
+1440,3.3074
