@@ -1,8 +1,11 @@
 program aquiferfit
+  use wellfunc, only: theis_s
+  use obsio, only: load_obs
   implicit none
-  integer :: nargs, i
+  integer :: nargs, i, n, k
   character(len=256) :: arg, data_path, resid_path
-  real(8) :: q, r, t_conn, s_conn
+  real(8) :: q, r, t_conn, s_conn, pred, res
+  real(8), allocatable :: times(:), draws(:)
   logical :: do_fit, do_resid, ok, has_t, has_s
 
   q = -1.0d0
@@ -59,15 +62,38 @@ program aquiferfit
     call usage()
     stop 1
   end if
+  if (.not. has_t .or. .not. has_s) then
+    write(*,'(A)') 'error: forward mode requires --t and --s'
+    stop 1
+  end if
+  if (do_fit) then
+    write(*,'(A)') 'error: fit mode is not implemented yet'
+    stop 1
+  end if
+  if (t_conn <= 0.0d0 .or. s_conn <= 0.0d0) then
+    write(*,'(A)') 'error: T and S must be positive'
+    stop 1
+  end if
 
-  write(*,'(A)') 'Theis aquifer test analysis (aquiferfit 0.1)'
-  write(*,'(A,F12.4)') 'Q_m3_per_day: ', q
-  write(*,'(A,F12.4)') 'r_m: ', r
-  write(*,'(A,A)') 'data: ', trim(data_path)
-  write(*,'(A,L1)') 'fit_requested: ', do_fit
-  write(*,'(A,L1)') 'residual_export_requested: ', do_resid
-  if (has_t) write(*,'(A,ES12.4)') 'T_start_m2_per_day: ', t_conn
-  if (has_s) write(*,'(A,ES12.4)') 'S_start: ', s_conn
+  call load_obs(trim(data_path), times, draws, n, ok)
+  if (.not. ok) then
+    write(*,'(A)') 'error: could not read observations from '//trim(data_path)
+    stop 1
+  end if
+
+  write(*,'(A)') 'Theis aquifer test analysis'
+  write(*,'(A)') 'mode: forward'
+  write(*,'(A,F10.4)') 'Q_m3_per_day: ', q
+  write(*,'(A,F10.4)') 'r_m: ', r
+  write(*,'(A,I0)') 'observations: ', n
+  write(*,'(A,ES14.6)') 'T_m2_per_day: ', t_conn
+  write(*,'(A,ES14.6)') 'S: ', s_conn
+  write(*,'(A)') 'time_min,observed_m,predicted_m,residual_m'
+  do k = 1, n
+    pred = theis_s(q, t_conn, r, s_conn, times(k) / 1440.0d0)
+    res = draws(k) - pred
+    write(*,'(F10.3,1X,F10.5,1X,F10.5,1X,F10.5)') times(k), draws(k), pred, res
+  end do
 contains
 
   subroutine usage()
