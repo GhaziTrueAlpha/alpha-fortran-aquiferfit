@@ -6,3 +6,6 @@
 ## v0.5.0 — 2022-02-21
 - polish add synthetic pumping-test observations for verification implementation notes in DEVLOG
 
+## v0.9.0 — 2025-08-18
+- polish integrate fit mode and calibrated forward fallback into CLI implementation notes in DEVLOG
+
