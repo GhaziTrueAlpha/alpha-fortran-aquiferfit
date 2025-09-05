@@ -9,3 +9,6 @@
 ## v0.9.0 — 2025-08-18
 - polish integrate fit mode and calibrated forward fallback into CLI implementation notes in DEVLOG
 
+## v0.10.0 — 2025-09-05
+- capture integrate fit mode and calibrated forward fallback into CLI implementation notes in DEVLOG
+
