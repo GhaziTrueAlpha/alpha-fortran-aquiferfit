@@ -1,12 +1,13 @@
 program aquiferfit
   use wellfunc, only: theis_s
   use obsio, only: load_obs
+  use fitter, only: fit_theis
   implicit none
   integer :: nargs, i, n, k
   character(len=256) :: arg, data_path, resid_path
-  real(8) :: q, r, t_conn, s_conn, pred, res
+  real(8) :: q, r, t_conn, s_conn, t_start, s_start, rmse, pred, res
   real(8), allocatable :: times(:), draws(:)
-  logical :: do_fit, do_resid, ok, has_t, has_s
+  logical :: do_fit, do_resid, ok, fit_ok, has_t, has_s
 
   q = -1.0d0
   r = -1.0d0
@@ -62,16 +63,16 @@ program aquiferfit
     call usage()
     stop 1
   end if
-  if (.not. has_t .or. .not. has_s) then
-    write(*,'(A)') 'error: forward mode requires --t and --s'
+  if (has_t .and. t_conn <= 0.0d0) then
+    write(*,'(A)') 'error: --t must be positive'
     stop 1
   end if
-  if (do_fit) then
-    write(*,'(A)') 'error: fit mode is not implemented yet'
+  if (has_s .and. s_conn <= 0.0d0) then
+    write(*,'(A)') 'error: --s must be positive'
     stop 1
   end if
-  if (t_conn <= 0.0d0 .or. s_conn <= 0.0d0) then
-    write(*,'(A)') 'error: T and S must be positive'
+  if (.not. do_fit .and. (.not. has_t .or. .not. has_s)) then
+    write(*,'(A)') 'error: forward mode requires both --t and --s (or use --fit)'
     stop 1
   end if
 
@@ -81,13 +82,37 @@ program aquiferfit
     stop 1
   end if
 
+  t_start = t_conn
+  s_start = s_conn
+  fit_ok = .false.
+  if (do_fit) then
+    if (n < 3) then
+      write(*,'(A)') 'error: fit mode needs at least 3 observations'
+      stop 1
+    end if
+    call fit_theis(times, draws, n, q, r, t_start, s_start, t_conn, s_conn, rmse, fit_ok)
+    if (.not. fit_ok) then
+      write(*,'(A)') 'error: parameter fit failed to converge'
+      stop 1
+    end if
+  end if
+
   write(*,'(A)') 'Theis aquifer test analysis'
-  write(*,'(A)') 'mode: forward'
+  if (do_fit) then
+    write(*,'(A)') 'mode: fit'
+  else
+    write(*,'(A)') 'mode: forward'
+  end if
   write(*,'(A,F10.4)') 'Q_m3_per_day: ', q
   write(*,'(A,F10.4)') 'r_m: ', r
   write(*,'(A,I0)') 'observations: ', n
   write(*,'(A,ES14.6)') 'T_m2_per_day: ', t_conn
   write(*,'(A,ES14.6)') 'S: ', s_conn
+  if (do_fit) then
+    write(*,'(A)') 'fit_converged: yes'
+  else
+    write(*,'(A)') 'fit_converged: n/a'
+  end if
   write(*,'(A)') 'time_min,observed_m,predicted_m,residual_m'
   do k = 1, n
     pred = theis_s(q, t_conn, r, s_conn, times(k) / 1440.0d0)
