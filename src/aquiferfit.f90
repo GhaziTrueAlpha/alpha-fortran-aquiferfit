@@ -5,7 +5,8 @@ program aquiferfit
   implicit none
   integer :: nargs, i, n, k
   character(len=256) :: arg, data_path, resid_path
-  real(8) :: q, r, t_conn, s_conn, t_start, s_start, rmse, pred, res
+  real(8) :: q, r, t_conn, s_conn, t_start, s_start, rmse, mae, bias, nse
+  real(8) :: max_abs, mean_obs, sst, sse, pred, res
   real(8), allocatable :: times(:), draws(:)
   logical :: do_fit, do_resid, ok, fit_ok, has_t, has_s
 
@@ -97,6 +98,29 @@ program aquiferfit
     end if
   end if
 
+  sse = 0.0d0
+  mae = 0.0d0
+  bias = 0.0d0
+  max_abs = 0.0d0
+  mean_obs = sum(draws(1:n)) / real(n, 8)
+  do k = 1, n
+    pred = theis_s(q, t_conn, r, s_conn, times(k) / 1440.0d0)
+    res = draws(k) - pred
+    sse = sse + res * res
+    mae = mae + abs(res)
+    bias = bias + res
+    max_abs = max(max_abs, abs(res))
+  end do
+  rmse = sqrt(sse / real(n, 8))
+  mae = mae / real(n, 8)
+  bias = bias / real(n, 8)
+  sst = sum((draws(1:n) - mean_obs) ** 2)
+  if (sst > 1.0d-30) then
+    nse = 1.0d0 - sse / sst
+  else
+    nse = 0.0d0
+  end if
+
   write(*,'(A)') 'Theis aquifer test analysis'
   if (do_fit) then
     write(*,'(A)') 'mode: fit'
@@ -108,6 +132,11 @@ program aquiferfit
   write(*,'(A,I0)') 'observations: ', n
   write(*,'(A,ES14.6)') 'T_m2_per_day: ', t_conn
   write(*,'(A,ES14.6)') 'S: ', s_conn
+  write(*,'(A,F9.5)') 'rmse_m: ', rmse
+  write(*,'(A,F9.5)') 'mae_m: ', mae
+  write(*,'(A,F9.5)') 'bias_m: ', bias
+  write(*,'(A,F8.5)') 'nse: ', nse
+  write(*,'(A,F9.5)') 'max_abs_resid_m: ', max_abs
   if (do_fit) then
     write(*,'(A)') 'fit_converged: yes'
   else
