@@ -3,7 +3,7 @@ program aquiferfit
   use obsio, only: load_obs
   use fitter, only: fit_theis
   implicit none
-  integer :: nargs, i, n, k
+  integer :: nargs, i, n, k, unit, rios
   character(len=256) :: arg, data_path, resid_path
   real(8) :: q, r, t_conn, s_conn, t_start, s_start, rmse, mae, bias, nse
   real(8) :: max_abs, mean_obs, sst, sse, pred, res
@@ -148,6 +148,22 @@ program aquiferfit
     res = draws(k) - pred
     write(*,'(F10.3,1X,F10.5,1X,F10.5,1X,F10.5)') times(k), draws(k), pred, res
   end do
+
+  if (do_resid) then
+    open(newunit=unit, file=trim(resid_path), status='replace', action='write', iostat=rios)
+    if (rios /= 0) then
+      write(*,'(A)') 'error: cannot open residual file '//trim(resid_path)
+      stop 1
+    end if
+    write(unit,'(A)') 'time_min,observed_m,predicted_m,residual_m'
+    do k = 1, n
+      pred = theis_s(q, t_conn, r, s_conn, times(k) / 1440.0d0)
+      res = draws(k) - pred
+      write(unit,'(F10.3,",",F10.5,",",F10.5,",",F10.5)') times(k), draws(k), pred, res
+    end do
+    close(unit)
+    write(*,'(A)') 'residuals_written: '//trim(resid_path)
+  end if
 contains
 
   subroutine usage()
