@@ -12,3 +12,6 @@
 ## v0.10.0 — 2025-09-05
 - capture integrate fit mode and calibrated forward fallback into CLI implementation notes in DEVLOG
 
+## v0.14.0 — 2026-09-17
+- review harden observation ordering, parameter checks, and fit failure exits implementation notes in DEVLOG
+
