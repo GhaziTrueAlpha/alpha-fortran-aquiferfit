@@ -44,6 +44,13 @@ contains
         allocate(times(0), draws(0))
         return
       end if
+      if (n > 0) then
+        if (t <= tb(n)) then
+          close(unit)
+          allocate(times(0), draws(0))
+          return
+        end if
+      end if
       seen = .true.
       n = n + 1
       if (n > max_obs) then

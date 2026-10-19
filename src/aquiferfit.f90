@@ -79,7 +79,7 @@ program aquiferfit
 
   call load_obs(trim(data_path), times, draws, n, ok)
   if (.not. ok) then
-    write(*,'(A)') 'error: could not read observations from '//trim(data_path)
+    write(*,'(A)') 'error: could not read positive, strictly increasing observations from '//trim(data_path)
     stop 1
   end if
 
@@ -93,7 +93,7 @@ program aquiferfit
     end if
     call fit_theis(times, draws, n, q, r, t_start, s_start, t_conn, s_conn, rmse, fit_ok)
     if (.not. fit_ok) then
-      write(*,'(A)') 'error: parameter fit failed to converge'
+      write(*,'(A)') 'error: parameter fit failed to converge within bounds'
       stop 1
     end if
   end if
