@@ -15,3 +15,6 @@
 ## v0.14.0 — 2026-09-17
 - review harden observation ordering, parameter checks, and fit failure exits implementation notes in DEVLOG
 
+## v0.16.0 — 2026-10-25
+- clarify add forward and fit regression checks for aquiferfit implementation notes in DEVLOG
+
