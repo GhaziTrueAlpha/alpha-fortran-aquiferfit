@@ -1,14 +1,14 @@
 program aquiferfit
   use wellfunc, only: theis_s
   use obsio, only: load_obs
-  use fitter, only: fit_theis
+  use fitter, only: fit_theis, parameter_uncertainty
   implicit none
   integer :: nargs, i, n, k, unit, rios
   character(len=256) :: arg, data_path, resid_path
   real(8) :: q, r, t_conn, s_conn, t_start, s_start, rmse, mae, bias, nse
-  real(8) :: max_abs, mean_obs, sst, sse, pred, res
+  real(8) :: max_abs, mean_obs, sst, sse, pred, res, se_logt, se_logs
   real(8), allocatable :: times(:), draws(:)
-  logical :: do_fit, do_resid, ok, fit_ok, has_t, has_s
+  logical :: do_fit, do_resid, ok, fit_ok, ci_ok, has_t, has_s
 
   q = -1.0d0
   r = -1.0d0
@@ -139,6 +139,15 @@ program aquiferfit
   write(*,'(A,F9.5)') 'max_abs_resid_m: ', max_abs
   if (do_fit) then
     write(*,'(A)') 'fit_converged: yes'
+    call parameter_uncertainty(times, draws, n, q, r, t_conn, s_conn, rmse, se_logt, se_logs, ci_ok)
+    if (ci_ok) then
+      write(*,'(A,ES14.6)') 'T_ci95_low_m2_per_day: ', 10.0d0 ** (log10(t_conn) - 1.96d0 * se_logt)
+      write(*,'(A,ES14.6)') 'T_ci95_high_m2_per_day: ', 10.0d0 ** (log10(t_conn) + 1.96d0 * se_logt)
+      write(*,'(A,ES14.6)') 'S_ci95_low: ', 10.0d0 ** (log10(s_conn) - 1.96d0 * se_logs)
+      write(*,'(A,ES14.6)') 'S_ci95_high: ', 10.0d0 ** (log10(s_conn) + 1.96d0 * se_logs)
+    else
+      write(*,'(A)') 'ci95: unavailable'
+    end if
   else
     write(*,'(A)') 'fit_converged: n/a'
   end if
